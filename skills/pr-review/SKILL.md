@@ -153,6 +153,7 @@ Before drafting, internally confirm: the implementation matches the PR goal; no 
 
 Write for the PR author and human reviewers, not as a report that an AI followed instructions.
 
+- **Shortest true body wins** — default to 1–3 short lines (~40 words before the footer); `Approved.` plus one line is often enough. Every extra line must carry something verified; padding reads as AI slop.
 - Lead with the engineering conclusion: what's correct, why it's safe to approve, or what non-blocking caveat remains.
 - Stay anchored to *this* PR — judge it against its title, description, and target branch, not against changes you imagine it could have made. If a point doesn't connect to the author's stated goal, it doesn't belong.
 - Include only evidence that changes reviewer confidence — behavior verified, production/log data, affected flows, key files, test results, CI status, known pre-existing failures.
@@ -315,6 +316,12 @@ Approved.
 
 ---
 _Generated with help of AI_
+```
+
+Approving while non-blocking comments are still open:
+
+```markdown
+Approved. The open comments are non-blocking — fine to address here or in a follow-up.
 ```
 
 Approval with a coordination or material caveat:
