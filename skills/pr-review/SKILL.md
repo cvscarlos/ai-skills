@@ -189,7 +189,7 @@ The author reads the approval cold — no chat history. Pass each bullet through
 - **Endorsements of the author's decisions** — "is the right boundary", "maps cleanly", "is intended". They made these calls deliberately; report what you *verified*, not what they *decided*.
 - **Pure-process evidence** — "I read the comments", "I fetched GitHub". Only mention a step when it surfaces something the reader can't see (e.g. "verified against prod data").
 - **Results from automated gates** — anything a linter, formatter, type-checker, pre-commit hook, or CI workflow runs on every push is a foregone conclusion. "Ran `ruff` — clean", "lint green" tells the reader nothing they didn't assume. Glance at `.github/workflows/`, `.pre-commit-config.yaml`, and linter config to see what's automated, and report only what they *can't* catch — logic, behavior, dead code, cross-file references, runtime correctness.
-- **AI mechanics** — "I am an AI", "the user asked me to approve". Keep out entirely.
+- **AI mechanics** — "I am an AI", "the user asked me to approve". Keep out entirely — the footer below is the only AI disclosure.
 
 ### Body vs. line comments
 
@@ -298,6 +298,10 @@ Approved.
 - Non-blocking JSDoc cleanup can land as a follow-up.
 ```
 
+### End every approval body with the AI footer
+
+Close the body with a `---` rule, then `_Generated with help of AI_` on its own line, so readers can tell the approval was AI-assisted. Nothing goes after it.
+
 ### Approval body shapes
 
 Short approval with evidence:
@@ -308,6 +312,9 @@ Approved.
 - <specific behavior/design> is correct and fits the existing flow.
 - <targeted test/check> passes.
 - <known unrelated warning/failure> is pre-existing.
+
+---
+_Generated with help of AI_
 ```
 
 Approval with a coordination or material caveat:
