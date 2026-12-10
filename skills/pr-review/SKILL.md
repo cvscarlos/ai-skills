@@ -303,7 +303,7 @@ Approved.
 
 ### End every approval body with the AI footer
 
-Close the body with a `---` rule, then `_Generated with help of AI_` on its own line, so readers can tell the approval was AI-assisted. Nothing goes after it.
+Close the body with a blank line, then `_Generated with help of AI_` on its own line (no `---` rule), so readers can tell the approval was AI-assisted. Nothing goes after it.
 
 ### Approval body shapes
 
@@ -316,7 +316,6 @@ Approved.
 - <targeted test/check> passes.
 - <known unrelated warning/failure> is pre-existing.
 
----
 _Generated with help of AI_
 ```
 
