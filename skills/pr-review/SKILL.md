@@ -155,12 +155,9 @@ Before drafting, internally confirm: the implementation matches the PR goal; no 
 
 Write for the PR author and human reviewers, not as a report that an AI followed instructions.
 
-- **Shortest true body wins** — default to 1–3 short lines (~40 words before the footer); `Approved.` plus one line is often enough. Every extra line must carry something verified; padding reads as AI slop.
-- Lead with the engineering conclusion: what's correct, why it's safe to approve, or what non-blocking caveat remains.
+- **Default to one plain sentence plus the AI footer.** Keep detailed evidence in the private review. Add a verified detail or a material caveat to the posted approval when it helps the author decide what to do next.
+- **When feedback remains but does not block merge, say what is non-blocking.** For comments attached to this approval, use “the comment below” or “the comments below” as appropriate. For feedback elsewhere on the PR, name the concern or say “the open comments.” If the feedback can wait, say so.
 - Stay anchored to *this* PR — judge it against its title, description, and target branch, not against changes you imagine it could have made. If a point doesn't connect to the author's stated goal, it doesn't belong.
-- Include only evidence that changes reviewer confidence — behavior verified, production/log data, affected flows, key files, test results, CI status, known pre-existing failures.
-- At least one sentence must be specific to this PR. Avoid generic approval phrases.
-- Keep non-blocking concerns clearly optional; don't approve with language that sounds like unresolved required work.
 - Compact, concrete language over pleasantries ("thanks", "nice work", "happy to", bare "looks good").
 - If checks are partly blocked by unrelated existing failures, name the failing check or file.
 
@@ -277,7 +274,7 @@ Could you move them to a `StrEnum` + `*_CHOICES` list in `foo/choices.py`, mirro
 
 ### Format for readability
 
-Reviewers skim. **Default structure, always: a one-line lead, a blank line, then bullets — never a single flowing paragraph.** A prose paragraph stringing five facts together with commas and "and" is the most common way a good approval becomes unreadable.
+One point needs no list. If the approval has several points worth posting, use a one-line lead, a blank line, then short bullets.
 
 - **3 bullets max — fewer is better.** Keep only points that change merge confidence; a fourth point is usually a line comment.
 - **One short sentence per bullet, one idea.** A bullet is a headline, not a paragraph. If you need a second sentence or an "and" stitching two facts together, it's too deep — cut to the core claim or move the detail to a line comment.
@@ -313,7 +310,7 @@ Short approval with evidence:
 Approved.
 
 - <specific behavior/design> is correct and fits the existing flow.
-- <targeted test/check> passes.
+- <check CI can't show, e.g. the new test fails on `main`>.
 - <known unrelated warning/failure> is pre-existing.
 
 _Generated with help of AI_
@@ -322,7 +319,17 @@ _Generated with help of AI_
 Approving while non-blocking comments are still open:
 
 ```markdown
-Approved. The open comments are non-blocking — fine to address here or in a follow-up.
+Approved. The open comments are non-blocking: fine to address here or in a follow-up.
+
+_Generated with help of AI_
+```
+
+When one comment is attached to the approval:
+
+```markdown
+Approved. The comment below is non-blocking.
+
+_Generated with help of AI_
 ```
 
 Approval with a coordination or material caveat:
@@ -332,6 +339,8 @@ Approved.
 
 - <specific reason this is safe to approve>.
 - <coordination/material caveat: e.g. merge after #1234, related migration in #1235, pre-existing red check>.
+
+_Generated with help of AI_
 ```
 
 Approval after deeper investigation:
@@ -341,12 +350,16 @@ Approved. Verified <risk area> against <source of truth>:
 
 - <evidence 1: behavior, data, or code path>
 - <evidence 2: unaffected flow or edge case>
+
+_Generated with help of AI_
 ```
 
 Genuine one-liner — only when there's truly one point:
 
 ```markdown
 LGTM — the new validation is scoped to authenticated routes; the public endpoints are unchanged.
+
+_Generated with help of AI_
 ```
 
 ### Submitting the approval
@@ -357,8 +370,7 @@ If line comments are part of the flow, add them to a pending review first (see "
 gh pr review <num> --approve --body "$(cat <<'EOF'
 Approved.
 
-- <bullet 1>
-- <bullet 2>
+_Generated with help of AI_
 EOF
 )"
 ```
