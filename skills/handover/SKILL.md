@@ -1,182 +1,59 @@
 ---
 name: handover
-description: Generates a comprehensive handover document for another AI agent to seamlessly continue work on a task without prior context. Use when asked to "handover", "save state", "switch providers", "switch to claude/codex/opencode/cursor", or prepare a summary for the next AI session. Also use when moving work between directories of the same repository.
+description: Use when asked to hand over work, save session state, transfer context or findings between sessions, combine parallel investigations, switch agents or providers, move work to another checkout or machine, or preserve enough context to resume after a long pause or session cleanup.
 ---
 
-# Agent Handover Protocol
+# Agent Handover
 
-Generate a structured handover file (`tmp/HANDOVER.md`) that captures enough context for any AI agent — regardless of provider or tool — to continue the current task from scratch.
+Write a standalone Markdown note that gives the receiving agent enough context to continue without the original chat. A handover preserves context, not the transcript or the working files.
 
-## Execution Steps
+## 1. Match the handover to the task
 
-### 1. Commit Uncommitted Work
+- **Resume work:** capture the objective, current state, decisions and their rationale, what didn't work, and the next concrete action. Include the branch or revision and the location of any uncommitted work when relevant.
+- **Transfer context between sessions:** focus on decisions, verified findings, and open questions the receiving session needs. If combining multiple sessions, label findings by source and flag disagreements or overlap to reconcile. Transferring context does not imply merging branches or changing code.
+- **Pause or archive:** assume the source session may be gone. Put enough evidence and rationale in the note to resume without it; session references are optional pointers. If the note or work exists only in an ignored directory, temporary worktree, or local checkout, identify what won't travel or survive cleanup and tell the user what needs preserving separately.
 
-If there are uncommitted changes, commit them before creating the handover so nothing is lost:
+## 2. Gather relevant state without changing the work
 
-```bash
-git status --short
-# If changes exist:
-git add <relevant-files>
-git commit -m "wip: save progress before handover"
-```
+For code work, use `git status --short`, `git branch --show-current`, and `git rev-parse --short HEAD` to identify the checkout and revision. Use `git diff --stat` and `git diff --cached --stat` when relevant; name the important untracked files too. If a PR is part of the task, record its link and base. For a context-only handover, skip Git and PR details that don't help the recipient.
 
-### 2. Gather State
+Do not commit, stash, push, merge, or move working files just to create a handover. Record where local changes live and whether the recipient can access them. A note that lists uncommitted edits does not back them up.
 
-Run these commands and capture output:
+## 3. Write a new, uniquely named file
 
-```bash
-# Branch and repo
-git branch --show-current
-git remote get-url origin
+Use the repository's ignored `tmp/` directory, or the location the user specifies. Default to `tmp/HANDOVER-<short-topic>-<UTC-timestamp>.md` (for example, `tmp/HANDOVER-import-retry-20261216T153000Z.md`). Use a short kebab-case topic that distinguishes the work, not just the project or branch name. Create the file without overwriting an existing one. If the name is taken, append `-2`, `-3`, and so on before `.md`, and use the first free name.
 
-# Detect base branch: PR base → main → master
-BASE=$(gh pr view --json baseRefName -q .baseRefName 2>/dev/null \
-  || (git rev-parse --verify main 2>/dev/null && echo main) \
-  || echo master)
-
-# Recent commits on this branch (since diverging from base)
-git log --oneline "$BASE"..HEAD
-
-# Uncommitted changes (if any remain)
-git status --short
-git diff --stat
-
-# PR context (if any)
-gh pr view --json number,title,url,state,baseRefName,reviewDecision 2>/dev/null
-```
-
-### 3. Analyze Session Context
-
-From the conversation history, identify:
-
-- **Objective**: The feature, fix, or refactor in progress
-- **Completion estimate**: How far along is the overall task (e.g., "~70% — auth done, authz remains")
-- **Done / In progress / Remaining**: Distinguish finished tasks, partially-done tasks (with current state), and not-yet-started tasks
-- **What didn't work**: Failed approaches and why they were abandoned
-- **Key decisions**: Design choices and their rationale
-- **Gotchas**: Non-obvious issues discovered during the session
-- **Blockers**: Failing tests, unresolved errors, open questions
-
-### 4. Generate Document
-
-1. Ensure `tmp/` exists and is in `.gitignore`.
-2. Fill in the template below with gathered context. Omit sections with no relevant content.
-3. Write to `tmp/HANDOVER.md`.
-
-### 5. Quality Checklist
-
-Before writing the file, verify:
-
-- [ ] All local changes are committed (or explicitly noted as uncommitted)
-- [ ] In-progress tasks describe their current state, not just their name
-- [ ] Key decisions include rationale, not just the choice
-- [ ] Next steps are specific enough to start immediately
-- [ ] Key files are listed in priority order
-- [ ] No repo-discoverable info included (stack, build commands, setup instructions)
-
-### 6. Output
-
-Reply: "Handover saved to `tmp/HANDOVER.md`. To resume: `cat tmp/HANDOVER.md`"
-
-## Rules
-
-- **Be specific**: Reference file paths, function names, error messages, and commit hashes.
-- **Be actionable**: Next steps must be concrete enough to start immediately.
-- **Capture the "why"**: Decisions without rationale are useless to the next agent.
-- **Include failures**: What didn't work is often more valuable than what did.
-- **Provider-agnostic**: No tool-specific instructions in the output. It must work for any AI tool.
-- **Skip discoverable info**: Don't include information the next agent can find from the repo itself (stack, frameworks, build/test/run commands, project setup). The agent has access to `AGENTS.md`, `README`, `Makefile`, `package.json`, etc.
-
-## Bad Handover Examples
-
-**Too vague — useless to the next agent:**
-
-```
-## Progress
-- Did some stuff with the API
-- Made progress on auth
-
-## Next Steps
-- Finish the feature
-```
-
-**Missing context — leaves the next agent guessing:**
-
-```
-## Progress
-- [x] Implemented the auth module
-
-## Next Steps
-- Fix the tests
-```
-
-No explanation of WHICH tests are failing, WHY they fail, or what was already tried.
+Include the parts of the template that matter. Keep verified facts distinct from hypotheses; don't infer that tests passed or that a decision was agreed. Include non-obvious commands or constraints the recipient needs, but point to existing docs for routine setup. Omit credentials and raw sensitive data.
 
 ## Template
 
 ```markdown
-# Handover
+# Handover: <topic>
 
-> **Date:** YYYY-MM-DD
-> **Repository:** <remote-url>
-> **Branch:** `<current-branch>`
-> **PR:** <PR-url-or-"N/A">
-> **Completion:** <estimated % and one-line summary of what's done vs remaining>
+> **Date:** <UTC date>
+> **Source:** <checkout and branch/revision, PR, or session label, where relevant>
 
 ## Objective
 
-<1-3 sentences: what feature, fix, or refactor is in progress and why>
+<What the receiving session is picking up and why.>
 
-## Progress
+## State and evidence
 
-### Done
+- <What is done, in progress, or blocked; relevant files, commits, or verification results.>
+- <Local changes or files the receiving session needs separately.>
 
-- [x] <completed task — include file paths, function names, commit hashes>
-- [x] <completed task>
+## Decisions and gotchas
 
-### In Progress
+- <Decision and rationale; verified findings with pointers to evidence.>
+- <Failed approaches and why they were dropped; disagreements or assumptions still to verify.>
 
-- [ ] <partially-done task — describe current state and what remains>
+## Next steps
 
-### Remaining
+1. <First concrete action, including what to read or verify before proceeding.>
 
-- [ ] <not-yet-started task>
+## Resume dependencies
 
-## What Didn't Work
-
-- <failed approach> → <why it was abandoned>
-- <approach that hit a dead end> → <what went wrong>
-
-## Key Decisions
-
-| Decision   | Rationale |
-| ---------- | --------- |
-| <decision> | <why>     |
-
-## Gotchas
-
-- <non-obvious issue that would waste time if rediscovered>
-- <important context the next agent needs>
-
-## Test Status
-
-- **Passing:** <yes/no/partial>
-- **Failing:** <specific test failures or "none">
-
-## Blockers
-
-<failing tests, unresolved errors, open questions — or "None">
-
-## Next Steps
-
-1. <specific first action to take>
-2. <subsequent action>
-3. <subsequent action>
-
-## Key Files to Read First
-
-1. `<path/to/file>` — <why it's important>
-2. `<path/to/file>` — <why it's important>
+- <Anything the reader needs that the note does not preserve, or that may disappear before they resume.>
 ```
 
----
+Return the exact saved path and a ready-to-paste continuation, such as `Read /path/to/repo/tmp/HANDOVER-import-retry-20261216T153000Z.md and continue from Next steps.` Call out any files or work the note does not preserve.
