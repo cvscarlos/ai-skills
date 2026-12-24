@@ -109,6 +109,10 @@ Internal discipline, not a checklist to recite back:
 5. **Comments** — triage every existing thread.
 6. **Verdict** — approve / hold / don't approve, with the why.
 
+**Quieter error handling needs a root cause.** When a change makes an error permanent, lowers its log level, skips retries, or cuts error-tracker events, the PR must explain why the error happens; "a retry can never succeed" is not a root cause. Ask what the error means for the end user: if someone isn't paid or refunded, or data is lost, quieter handling is not the fix. Without the root cause, the verdict is hold.
+
+**A PR that changes a recent change may be the root-cause fix.** When it changes behavior a recent PR introduced, first check whether it deliberately supersedes that workaround. If it does, report only the follow-ups (stale tests, leftover handling), not a conflict for the author to arbitrate.
+
 ## Severity Labels
 
 Label each finding so the user can decide what to post — the same P1/P2/P3 scale as the `AI suggestion (P#):` prefix, plain text, no emojis:
